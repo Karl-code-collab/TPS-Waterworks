@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Usage - Transaction Processing System</title>
+    <link rel="stylesheet" href="../shared/css/main.css">
+    <link rel="stylesheet" href="../shared/css/components.css">
+    <link rel="stylesheet" href="css/customer.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobileMenuToggle">☰</button>
+    
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="../shared/images/clrw-logo.png" alt="CLRW Logo" class="sidebar-logo-img">
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <span class="nav-item-icon">📊</span>
+                    <span class="nav-item-text">Dashboard</span>
+                </a>
+                <a href="bills.html" class="nav-item">
+                    <span class="nav-item-icon">📄</span>
+                    <span class="nav-item-text">Bills</span>
+                </a>
+                <a href="consumption.html" class="nav-item active">
+                    <span class="nav-item-icon">💧</span>
+                    <span class="nav-item-text">Usage</span>
+                </a>
+                <a href="notifications.html" class="nav-item">
+                    <span class="nav-item-icon">🔔</span>
+                    <span class="nav-item-text">Notifications</span>
+                </a>
+                <a href="profile.html" class="nav-item">
+                    <span class="nav-item-icon">⚙️</span>
+                    <span class="nav-item-text">Settings</span>
+                </a>
+            </nav>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div>
+                    <h1 class="header-title">Transaction Processing System</h1>
+                    <p class="header-subtitle">Conde Labak Rural Waterworks</p>
+                </div>
+                <div class="header-actions">
+                    <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
+                        🌙
+                    </button>
+                    <div class="user-info-display">
+                        <span class="current-user" id="headerCustomerName">Maria Santos</span>
+                    </div>
+                    <button class="btn btn-secondary" onclick="logout()">
+                        <span>🚪</span> Logout
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Content -->
+            <div class="content">
+                <div class="page-header">
+                    <h1 class="page-title">Water Usage</h1>
+                    <p class="page-description">Monitor your water consumption</p>
+                </div>
+
+                <!-- Usage Summary -->
+                <div class="grid grid-cols-4">
+                    <div class="card stats-card">
+                        <div class="card-header">
+                            <span class="card-title">Current Month</span>
+                            <div class="card-icon" style="background-color: #DBEAFE;">💧</div>
+                        </div>
+                        <div class="card-value" id="currentMonthUsage">0 m³</div>
+                        <div class="card-change" id="currentTrend" style="color: #64748b;">vs last month</div>
+                    </div>
+                    
+                    <div class="card stats-card">
+                        <div class="card-header">
+                            <span class="card-title">Average Usage</span>
+                            <div class="card-icon" style="background-color: #D9EAFD;">📊</div>
+                        </div>
+                        <div class="card-value" id="avgUsage">0 m³</div>
+                        <div class="card-change" style="color: #64748b;">Last 6 months</div>
+                    </div>
+                    
+                    <div class="card stats-card">
+                        <div class="card-header">
+                            <span class="card-title">Highest Usage</span>
+                            <div class="card-icon" style="background-color: #FEE2E2;">📈</div>
+                        </div>
+                        <div class="card-value" id="maxUsage">0 m³</div>
+                        <div class="card-change" id="maxMonth" style="color: #64748b;">Month</div>
+                    </div>
+                    
+                    <div class="card stats-card">
+                        <div class="card-header">
+                            <span class="card-title">Lowest Usage</span>
+                            <div class="card-icon" style="background-color: #D1FAE5;">📉</div>
+                        </div>
+                        <div class="card-value" id="minUsage">0 m³</div>
+                        <div class="card-change" id="minMonth" style="color: #64748b;">Month</div>
+                    </div>
+                </div>
+
+                <!-- Usage Chart -->
+                <div class="chart-card" style="margin-top: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3 class="chart-card-title">USAGE TREND</h3>
+                        <select id="chartPeriod" class="form-input" style="width: 150px;">
+                            <option value="6">Last 6 Months</option>
+                            <option value="12">Last Year</option>
+                        </select>
+                    </div>
+                    <canvas id="usageChart"></canvas>
+                </div>
+
+                <!-- Usage History Table -->
+                <div class="table-container" style="margin-top: 20px;">
+                    <div class="table-header">
+                        <h3 class="table-title">USAGE HISTORY</h3>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>PERIOD</th>
+                                <th>PREVIOUS READING</th>
+                                <th>CURRENT READING</th>
+                                <th>CONSUMPTION (M³)</th>
+                                <th>AMOUNT BILLED</th>
+                                <th>READING DATE</th>
+                            </tr>
+                        </thead>
+                    <tbody id="usageTable">
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 40px; color: #64748b;">
+                                Loading usage history...
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="logout-modal-overlay" id="logoutModal">
+        <div class="logout-modal">
+            <div class="logout-modal-header">
+                <h3>Confirm Logout</h3>
+            </div>
+            <div class="logout-modal-body">
+                <p>Are you sure you want to logout?</p>
+            </div>
+            <div class="logout-modal-footer">
+                <button class="btn btn-secondary" onclick="cancelLogout()">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmLogout()">Logout</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../shared/js/main.js"></script>
+    <script src="../shared/js/dark-mode.js"></script>
+    <script src="../shared/js/header.js"></script>
+    <script src="../shared/js/notification-badge.js"></script>
+    <script src="js/customer-consumption.js"></script>
+</body>
+</html>

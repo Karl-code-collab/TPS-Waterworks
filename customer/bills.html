@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bills - Transaction Processing System</title>
+    <link rel="stylesheet" href="../shared/css/main.css">
+    <link rel="stylesheet" href="../shared/css/components.css?v=20251230i">
+    <link rel="stylesheet" href="css/customer.css?v=20251230i">
+    <style>
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+        }
+        
+        .modal.show {
+            display: flex !important;
+        }
+        
+        /* Receipt Styles */
+        .receipt-container {
+            background: white;
+            color: #000;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .receipt-header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #2563eb;
+            margin-bottom: 20px;
+        }
+        
+        .receipt-title {
+            font-size: 12px;
+            color: #666;
+            margin: 0;
+            font-weight: normal;
+        }
+        
+        .receipt-company-name {
+            font-size: 22px;
+            font-weight: bold;
+            color: #2563eb;
+            margin: 5px 0;
+        }
+        
+        .receipt-subtitle {
+            font-size: 11px;
+            color: #666;
+            margin: 0;
+        }
+        
+        .receipt-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .receipt-info-group h3 {
+            font-size: 11px;
+            color: #2563eb;
+            margin: 0 0 8px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .receipt-info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+            font-size: 13px;
+        }
+        
+        .receipt-info-label {
+            color: #666;
+            font-weight: normal;
+        }
+        
+        .receipt-info-value {
+            color: #000;
+            font-weight: 500;
+        }
+        
+        .receipt-consumption-chart {
+            background: #f8f9fa;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .chart-title {
+            font-size: 11px;
+            color: #2563eb;
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+        }
+        
+        .chart-placeholder {
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 4px;
+        }
+        
+        .consumption-line-chart {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            padding: 10px;
+            gap: 15px;
+        }
+        
+        .chart-bar {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .chart-bar-fill {
+            width: 100%;
+            background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+            border-radius: 4px 4px 0 0;
+            position: relative;
+        }
+        
+        .chart-bar-label {
+            font-size: 10px;
+            color: #666;
+        }
+        
+        .chart-bar-value {
+            font-size: 11px;
+            color: #000;
+            font-weight: 600;
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .receipt-readings {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .reading-card {
+            background: #f8f9fa;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+        
+        .reading-label {
+            font-size: 11px;
+            color: #2563eb;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        
+        .reading-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #000;
+        }
+        
+        .reading-unit {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .receipt-rate-structure {
+            margin-bottom: 20px;
+        }
+        
+        .rate-structure-title {
+            font-size: 11px;
+            color: #2563eb;
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+        }
+        
+        .rate-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        
+        .rate-table td {
+            padding: 8px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .rate-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .rate-table .rate-range {
+            color: #666;
+        }
+        
+        .rate-table .rate-price {
+            text-align: right;
+            color: #000;
+            font-weight: 500;
+        }
+        
+        .rate-table tr.applied-rate {
+            background: #dbeafe;
+        }
+        
+        .receipt-total {
+            background: #dbeafe;
+            border: 2px solid #2563eb;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .total-label {
+            font-size: 14px;
+            color: #2563eb;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        
+        .total-amount {
+            font-size: 36px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+        
+        .receipt-payment-status {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-paid {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-overdue {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .receipt-note {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            font-size: 12px;
+            color: #92400e;
+        }
+        
+        .receipt-footer {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 2px solid #e5e7eb;
+            font-size: 11px;
+            color: #666;
+        }
+        
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            
+            .receipt-container {
+                padding: 20px;
+            }
+            
+            .modal-content {
+                box-shadow: none;
+                max-width: 100%;
+            }
+            
+            body {
+                background: white;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobileMenuToggle">☰</button>
+    
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="../shared/images/clrw-logo.png" alt="CLRW Logo" class="sidebar-logo-img">
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <span class="nav-item-icon">📊</span>
+                    <span class="nav-item-text">Dashboard</span>
+                </a>
+                <a href="bills.html" class="nav-item active">
+                    <span class="nav-item-icon">📄</span>
+                    <span class="nav-item-text">Bills</span>
+                </a>
+                <a href="consumption.html" class="nav-item">
+                    <span class="nav-item-icon">💧</span>
+                    <span class="nav-item-text">Usage</span>
+                </a>
+                <a href="notifications.html" class="nav-item">
+                    <span class="nav-item-icon">🔔</span>
+                    <span class="nav-item-text">Notifications</span>
+                </a>
+                <a href="profile.html" class="nav-item">
+                    <span class="nav-item-icon">⚙️</span>
+                    <span class="nav-item-text">Settings</span>
+                </a>
+            </nav>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div>
+                    <h1 class="header-title">Transaction Processing System</h1>
+                    <p class="header-subtitle">Conde Labak Rural Waterworks</p>
+                </div>
+                <div class="header-actions">
+                    <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
+                        🌙
+                    </button>
+                    <div class="user-info-display">
+                        <span class="current-user" id="headerCustomerName">Maria Santos</span>
+                    </div>
+                    <button class="btn btn-secondary" onclick="logout()">
+                        <span>🚪</span> Logout
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Content -->
+            <div class="content">
+                <div class="page-header">
+                    <h1 class="page-title">My Bills</h1>
+                    <p class="page-description">View and manage all your water bills</p>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="grid grid-cols-4" style="grid-template-columns: repeat(3, 1fr);">
+                    <div class="card stats-card">
+                        <div class="card-header">
+                            <span class="card-title">Total Outstanding</span>
+                            <div class="card-icon" style="background-color: #FEF3C7;">💰</div>
+                        </div>
+                        <div class="card-value" id="totalOutstanding">₱0.00</div>
+                        <div class="card-change" style="color: #64748b;">Outstanding</div>
+                    </div>
+                    
+                    <div class="card stats-card">
+                        <div class="card-header">
+                            <span class="card-title">Overdue Bills</span>
+                            <div class="card-icon" style="background-color: #FEE2E2;">⏰</div>
+                        </div>
+                        <div class="card-value" id="overdueBills">0</div>
+                        <div class="card-change" style="color: #ef4444;">Overdue</div>
+                    </div>
+                    
+                    <div class="card stats-card">
+                        <div class="card-header">
+                            <span class="card-title">Total Bills</span>
+                            <div class="card-icon" style="background-color: #D9EAFD;">📄</div>
+                        </div>
+                        <div class="card-value" id="totalBills">0</div>
+                        <div class="card-change" style="color: #64748b;">All time</div>
+                    </div>
+                </div>
+
+                <!-- Bills Table -->
+                <div class="table-container" style="margin-top: 20px;">
+                    <div class="table-header">
+                        <h3 class="table-title">ALL BILLS</h3>
+                        <div class="filter-tabs">
+                            <button class="filter-tab active" data-filter="all">All</button>
+                            <button class="filter-tab" data-filter="pending">Pending</button>
+                            <button class="filter-tab" data-filter="paid">Paid</button>
+                            <button class="filter-tab" data-filter="overdue">Overdue</button>
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>BILL ID</th>
+                                <th>BILL DATE</th>
+                                <th>BILLING PERIOD</th>
+                                <th>PREVIOUS READING</th>
+                                <th>CURRENT READING</th>
+                                <th>CONSUMPTION</th>
+                                <th>AMOUNT</th>
+                                <th>DUE DATE</th>
+                                <th>STATUS</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+                    <tbody id="billsTable">
+                        <tr>
+                            <td colspan="10" style="text-align: center; padding: 40px; color: #64748b;">
+                                Loading bills...
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Bill Receipt Modal -->
+    <div id="billModal" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header no-print">
+                <h3>Water Bill Receipt</h3>
+                <button onclick="closeBillModal()" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="billReceiptContainer">
+                <!-- Receipt will be loaded here -->
+            </div>
+            <div class="modal-footer no-print">
+                <button onclick="closeBillModal()" class="btn btn-secondary">Close</button>
+                <button onclick="saveReceipt()" class="btn btn-success">💾 Save Receipt</button>
+                <button onclick="printReceipt()" class="btn btn-primary">🖨️ Print Receipt</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3>Process Payment</h3>
+                <button onclick="closePaymentModal()" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                    <div style="margin-bottom: 10px;">
+                        <span style="color: #666; font-size: 13px;">Bill ID:</span>
+                        <strong id="paymentBillId" style="color: #2563eb; font-size: 14px;">-</strong>
+                    </div>
+                    <div style="margin-bottom: 10px;">
+                        <span style="color: #666; font-size: 13px;">Billing Period:</span>
+                        <strong id="paymentBillingPeriod" style="color: #000; font-size: 14px;">-</strong>
+                    </div>
+                    <div>
+                        <span style="color: #666; font-size: 13px;">Amount to Pay:</span>
+                        <strong id="paymentAmount" style="color: #2563eb; font-size: 18px;">₱0.00</strong>
+                    </div>
+                </div>
+                
+                <form id="paymentForm" onsubmit="submitPayment(event)">
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label for="paymentMethod" style="display: block; margin-bottom: 5px; font-weight: 500;">Payment Method <span style="color: #ef4444;">*</span></label>
+                        <select id="paymentMethod" class="form-control" required onchange="handlePaymentMethodChange()" style="width: 100%; padding: 10px; border: 1px solid #e5e7eb; border-radius: 6px; font-size: 14px;">
+                            <option value="">Select payment method...</option>
+                            <option value="Cash">Cash</option>
+                            <option value="GCash">GCash</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" id="referenceGroup" style="margin-bottom: 15px; display: none;">
+                        <label for="referenceNumber" style="display: block; margin-bottom: 5px; font-weight: 500;">Reference Number <span style="color: #ef4444;">*</span></label>
+                        <input type="text" id="referenceNumber" class="form-control" placeholder="Enter reference number" style="width: 100%; padding: 10px; border: 1px solid #e5e7eb; border-radius: 6px; font-size: 14px;">
+                        <small style="color: #64748b; font-size: 12px;">Required for GCash and Bank Transfer</small>
+                    </div>
+                    
+                    <div class="form-group" id="proofGroup" style="margin-bottom: 15px; display: none;">
+                        <label for="proofOfPayment" style="display: block; margin-bottom: 5px; font-weight: 500;">Proof of Payment (Receipt) <span style="color: #ef4444;">*</span></label>
+                        <input type="file" id="proofOfPayment" class="form-control" accept="image/*" style="width: 100%; padding: 10px; border: 1px solid #e5e7eb; border-radius: 6px; font-size: 14px;">
+                        <small style="color: #64748b; font-size: 12px;">Upload screenshot or photo of receipt (JPG, PNG)</small>
+                        <div id="imagePreview" style="margin-top: 10px; display: none;">
+                            <img id="previewImg" src="" alt="Preview" style="max-width: 100%; max-height: 200px; border-radius: 6px; border: 1px solid #e5e7eb;">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label for="paymentNotes" style="display: block; margin-bottom: 5px; font-weight: 500;">Notes (Optional)</label>
+                        <textarea id="paymentNotes" class="form-control" rows="3" placeholder="Add any notes about this payment" style="width: 100%; padding: 10px; border: 1px solid #e5e7eb; border-radius: 6px; font-size: 14px; resize: vertical;"></textarea>
+                    </div>
+                    
+                    <div id="paymentInstructions" style="padding: 12px; background: #fffbeb; border-left: 4px solid #f59e0b; border-radius: 4px; font-size: 13px; color: #92400e; display: none;">
+                        <strong>Note:</strong> Once you submit this payment, the bill status will be updated to "Paid". Please ensure all information is correct.
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button onclick="closePaymentModal()" class="btn btn-secondary">Cancel</button>
+                <button onclick="submitPayment(event)" class="btn btn-success">💳 Process Payment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cash Payment Instructions Modal -->
+    <div id="cashInstructionsModal" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-header" style="background: #3b82f6; color: white; border-radius: 8px 8px 0 0;">
+                <h3 style="margin: 0; color: white;">💵 Cash Payment Instructions</h3>
+                <button onclick="closeCashInstructionsModal()" class="modal-close" style="color: white; opacity: 0.9;">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 30px 25px;">
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <div style="width: 80px; height: 80px; background: #dbeafe; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; font-size: 36px;">
+                        🏢
+                    </div>
+                    <h4 style="color: #1e40af; margin: 0 0 8px 0; font-size: 18px;">Please Visit Our Office</h4>
+                    <p style="color: #64748b; margin: 0; font-size: 14px;">Conde Labac Rural Waterworks</p>
+                </div>
+                
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                    <div style="margin-bottom: 15px;">
+                        <div style="color: #64748b; font-size: 12px; margin-bottom: 4px;">Bill ID</div>
+                        <div style="color: #1e293b; font-size: 16px; font-weight: 600;" id="cashBillId">-</div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <div style="color: #64748b; font-size: 12px; margin-bottom: 4px;">Billing Period</div>
+                        <div style="color: #1e293b; font-size: 14px; font-weight: 500;" id="cashBillingPeriod">-</div>
+                    </div>
+                    <div>
+                        <div style="color: #64748b; font-size: 12px; margin-bottom: 4px;">Amount to Pay</div>
+                        <div style="color: #2563eb; font-size: 24px; font-weight: 700;" id="cashAmount">₱0.00</div>
+                    </div>
+                </div>
+                
+                <div style="padding: 15px; background: #dbeafe; border-radius: 6px; border: 1px solid #93c5fd;">
+                    <div style="display: flex; align-items: start; gap: 10px;">
+                        <span style="font-size: 20px;">📍</span>
+                        <div style="flex: 1;">
+                            <div style="color: #1e40af; font-weight: 600; margin-bottom: 5px; font-size: 14px;">Office Location</div>
+                            <div style="color: #1e40af; font-size: 13px; line-height: 1.5;">
+                                Brgy. Poblacion, Conde Labac<br>
+                                Office Hours: Mon-Fri, 8:00 AM - 5:00 PM
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button onclick="closeCashInstructionsModal()" class="btn btn-primary" style="width: 100%;">✓ Okay, Got It!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Success Modal -->
+    <div id="paymentSuccessModal" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-header" style="background: #10b981; color: white; border-radius: 8px 8px 0 0;">
+                <h3 style="margin: 0; color: white;">✓ Payment Processed Successfully!</h3>
+                <button onclick="closePaymentSuccessModal()" class="modal-close" style="color: white; opacity: 0.9;">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 30px 25px;">
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <div style="width: 80px; height: 80px; background: #d1fae5; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; font-size: 36px;">
+                        ✓
+                    </div>
+                    <h4 style="color: #059669; margin: 0 0 8px 0; font-size: 18px;">Payment Submitted</h4>
+                    <p style="color: #64748b; margin: 0; font-size: 14px;">Your payment is being verified</p>
+                </div>
+                
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                    <div style="margin-bottom: 15px;">
+                        <div style="color: #64748b; font-size: 12px; margin-bottom: 4px;">Transaction ID</div>
+                        <div style="color: #1e293b; font-size: 16px; font-weight: 600;" id="successTransactionId">-</div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <div style="color: #64748b; font-size: 12px; margin-bottom: 4px;">Bill ID</div>
+                        <div style="color: #1e293b; font-size: 14px; font-weight: 500;" id="successBillId">-</div>
+                    </div>
+                    <div>
+                        <div style="color: #64748b; font-size: 12px; margin-bottom: 4px;">Amount Paid</div>
+                        <div style="color: #10b981; font-size: 24px; font-weight: 700;" id="successAmount">₱0.00</div>
+                    </div>
+                </div>
+                
+                <div style="padding: 15px; background: #d1fae5; border-radius: 6px; border: 1px solid #6ee7b7;">
+                    <div style="display: flex; align-items: start; gap: 10px;">
+                        <span style="font-size: 20px;">ℹ️</span>
+                        <div style="flex: 1;">
+                            <div style="color: #059669; font-weight: 600; margin-bottom: 5px; font-size: 14px;">What's Next?</div>
+                            <div style="color: #059669; font-size: 13px; line-height: 1.5;">
+                                Your payment is being verified and the bill status will be updated shortly. You will receive a notification once confirmed.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button onclick="closePaymentSuccessModal()" class="btn btn-success" style="width: 100%;">✓ Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="logout-modal-overlay" id="logoutModal">
+        <div class="logout-modal">
+            <div class="logout-modal-header">
+                <h3>Confirm Logout</h3>
+            </div>
+            <div class="logout-modal-body">
+                <p>Are you sure you want to logout?</p>
+            </div>
+            <div class="logout-modal-footer">
+                <button class="btn btn-secondary" onclick="cancelLogout()">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmLogout()">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../shared/js/main.js?v=20251230j"></script>
+    <script src="../shared/js/dark-mode.js?v=20251230e"></script>
+    <script src="../shared/js/header.js?v=20251230e"></script>
+    <script src="../shared/js/notification-badge.js"></script>
+    <script src="js/customer-bills.js?v=20251230U"></script>
+</body>
+</html>

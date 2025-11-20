@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - Transaction Processing System</title>
+    <link rel="stylesheet" href="../shared/css/main.css">
+    <link rel="stylesheet" href="../shared/css/components.css">
+    <style>
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.show {
+            display: flex !important;
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: auto;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 800px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-close {
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            line-height: 1;
+        }
+        
+        .modal-close:hover {
+            opacity: 0.7;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #e5e7eb;
+            border-radius: 0 0 12px 12px;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOut {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobileMenuToggle">☰</button>
+    
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="../shared/images/clrw-logo.png" alt="CLRW Logo" class="sidebar-logo-img">
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><span class="nav-item-icon">📊</span><span class="nav-item-text">Dashboard</span></a>
+                <a href="customers.html" class="nav-item"><span class="nav-item-icon">👥</span><span class="nav-item-text">Customers</span></a>
+                <a href="billing.html" class="nav-item"><span class="nav-item-icon">📄</span><span class="nav-item-text">Billing</span></a>
+                <a href="transactions.html" class="nav-item"><span class="nav-item-icon">💳</span><span class="nav-item-text">Transactions</span></a>
+                <a href="reports.html" class="nav-item"><span class="nav-item-icon">📈</span><span class="nav-item-text">Reports</span></a>
+                <a href="notifications.html" class="nav-item active"><span class="nav-item-icon">🔔</span><span class="nav-item-text">Notifications</span></a>
+                <a href="access-control.html" class="nav-item"><span class="nav-item-icon">🔒</span><span class="nav-item-text">Access Control</span></a>
+            </nav>
+        </aside>
+        
+        <main class="main-content">
+            <header class="header">
+                <div>
+                    <h1 class="header-title">Transaction Processing System</h1>
+                    <p class="header-subtitle">Conde Labak Rural Waterworks</p>
+                </div>
+                <div class="header-actions">
+                    <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
+                        🌙
+                    </button>
+                    <div class="user-info-display">
+                        <span class="current-user">Main Admin</span>
+                    </div>
+                    <button class="btn btn-secondary" onclick="handleLogout()">
+                        <span>🚪</span> Logout
+                    </button>
+                </div>
+            </header>
+            
+            <div class="content">
+                <div class="page-header">
+                    <h2 class="page-title">Notification System</h2>
+                    <p class="page-description">Sends reminders for due or overdue payments to improve collection efficiency.</p>
+                </div>
+                
+                <div class="grid grid-cols-4" style="margin-bottom: 20px;">
+                    <div class="card stats-card">
+                        <span class="card-title">Total Notifications</span>
+                        <div class="card-value" id="totalNotifications">0</div>
+                    </div>
+                    <div class="card stats-card">
+                        <span class="card-title">Pending Reminders</span>
+                        <div class="card-value" style="color: #f59e0b;" id="pendingReminders">0</div>
+                    </div>
+                    <div class="card stats-card">
+                        <span class="card-title">Sent Today</span>
+                        <div class="card-value" style="color: #3b82f6;" id="sentToday">0</div>
+                    </div>
+                    <div class="card stats-card">
+                        <span class="card-title">Success Rate</span>
+                        <div class="card-value" style="color: #10b981;" id="successRate">0%</div>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3 class="table-title">Notifications</h3>
+                    </div>
+                    <div id="notificationsContainer">
+                        <!-- Notifications will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="logout-modal-overlay" id="logoutModal">
+        <div class="logout-modal">
+            <div class="logout-modal-header">
+                <h3>Confirm Logout</h3>
+            </div>
+            <div class="logout-modal-body">
+                <p>Are you sure you want to logout?</p>
+            </div>
+            <div class="logout-modal-footer">
+                <button class="btn btn-secondary" onclick="closeLogoutModal()">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmLogout()">Logout</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../shared/js/main.js"></script>
+    <script src="../shared/js/dark-mode.js"></script>
+    <script src="../shared/js/header.js"></script>
+    <script src="../shared/js/admin-notification-badge.js"></script>
+    <script src="../shared/js/modals.js"></script>
+    <script src="js/notifications.js?v=20251230U"></script>
+</body>
+</html>

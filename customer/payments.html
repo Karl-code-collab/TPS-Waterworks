@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payments - Transaction Processing System</title>
+    <link rel="stylesheet" href="../shared/css/main.css">
+    <link rel="stylesheet" href="../shared/css/components.css">
+    <link rel="stylesheet" href="css/customer.css">
+    <style>
+        /* Receipt Styles */
+        .receipt-container {
+            background: white;
+            color: #000;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .receipt-header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #2563eb;
+            margin-bottom: 20px;
+        }
+        
+        .receipt-title {
+            font-size: 12px;
+            color: #666;
+            margin: 0;
+            font-weight: normal;
+        }
+        
+        .receipt-company-name {
+            font-size: 22px;
+            font-weight: bold;
+            color: #2563eb;
+            margin: 5px 0;
+        }
+        
+        .receipt-subtitle {
+            font-size: 11px;
+            color: #666;
+            margin: 0;
+        }
+        
+        .receipt-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .receipt-info-group h3 {
+            font-size: 11px;
+            color: #2563eb;
+            margin: 0 0 8px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .receipt-info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+            font-size: 13px;
+        }
+        
+        .receipt-info-label {
+            color: #666;
+            font-weight: normal;
+        }
+        
+        .receipt-info-value {
+            color: #000;
+            font-weight: 500;
+        }
+        
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            
+            .receipt-container {
+                padding: 20px;
+            }
+            
+            body {
+                background: white;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobileMenuToggle">☰</button>
+    
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="../shared/images/clrw-logo.png" alt="CLRW Logo" class="sidebar-logo-img">
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <span class="nav-item-icon">📊</span>
+                    <span class="nav-item-text">Dashboard</span>
+                </a>
+                <a href="bills.html" class="nav-item">
+                    <span class="nav-item-icon">📄</span>
+                    <span class="nav-item-text">Bills</span>
+                </a>
+                <a href="consumption.html" class="nav-item">
+                    <span class="nav-item-icon">💧</span>
+                    <span class="nav-item-text">Usage</span>
+                </a>
+                <a href="notifications.html" class="nav-item">
+                    <span class="nav-item-icon">🔔</span>
+                    <span class="nav-item-text">Notifications</span>
+                </a>
+                <a href="profile.html" class="nav-item">
+                    <span class="nav-item-icon">⚙️</span>
+                    <span class="nav-item-text">Settings</span>
+                </a>
+            </nav>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div>
+                    <h1 class="header-title">Transaction Processing System</h1>
+                    <p class="header-subtitle">Conde Labak Rural Waterworks</p>
+                </div>
+                <div class="header-actions">
+                    <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
+                        🌙
+                    </button>
+                    <div class="user-info-display">
+                        <span class="current-user" id="headerCustomerName">Maria Santos</span>
+                    </div>
+                    <button class="btn btn-secondary" onclick="logout()">
+                        <span>🚪</span> Logout
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Content -->
+            <div class="content">
+                <div class="page-header">
+                    <h1 class="page-title">Payment History</h1>
+                    <p class="page-description">View all your payment transactions</p>
+                </div>
+
+                <!-- Payment Summary -->
+                <div class="grid grid-cols-4" style="grid-template-columns: repeat(3, 1fr);">
+                    <div class="card stats-card">
+                        <div class="card-header">
+                            <span class="card-title">Total Paid (This Year)</span>
+                            <div class="card-icon" style="background-color: #D1FAE5;">💵</div>
+                        </div>
+                        <div class="card-value" id="totalPaid">₱0.00</div>
+                        <div class="card-change" style="color: #64748b;">Year to date</div>
+                    </div>
+                    
+                    <div class="card stats-card">
+                        <div class="card-header">
+                            <span class="card-title">Last Payment</span>
+                            <div class="card-icon" style="background-color: #D9EAFD;">📅</div>
+                        </div>
+                        <div class="card-value" id="lastPaymentDate" style="font-size: 20px;">--</div>
+                        <div class="card-change" style="color: #64748b;">Recent</div>
+                    </div>
+                    
+                    <div class="card stats-card">
+                        <div class="card-header">
+                            <span class="card-title">Total Transactions</span>
+                            <div class="card-icon" style="background-color: #FEF3C7;">📊</div>
+                        </div>
+                        <div class="card-value" id="totalTransactions">0</div>
+                        <div class="card-change" style="color: #64748b;">All time</div>
+                    </div>
+                </div>
+
+                <!-- Payment History Table -->
+                <div class="table-container" style="margin-top: 20px;">
+                    <div class="table-header">
+                        <h3 class="table-title">PAYMENT HISTORY</h3>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="month" id="filterMonth" class="form-input" style="width: 200px;">
+                            <button onclick="filterPayments()" class="btn btn-secondary">Filter</button>
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>TRANSACTION ID</th>
+                                <th>DATE</th>
+                                <th>AMOUNT</th>
+                                <th>PAYMENT METHOD</th>
+                                <th>BILL REFERENCE</th>
+                                <th>STATUS</th>
+                                <th>RECEIPT</th>
+                            </tr>
+                        </thead>
+                                <th>RECEIPT</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paymentsTable">
+                            <tr>
+                                <td colspan="7" style="text-align: center; padding: 40px; color: #64748b;">
+                                    Loading payment history...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Payment Receipt Modal -->
+    <div id="receiptModal" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header no-print">
+                <h3>Payment Receipt</h3>
+                <button onclick="closeReceiptModal()" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="receiptContainer">
+                <!-- Receipt will be loaded here -->
+            </div>
+            <div class="modal-footer no-print">
+                <button onclick="closeReceiptModal()" class="btn btn-secondary">Close</button>
+                <button onclick="saveReceipt()" class="btn btn-success">💾 Save Receipt</button>
+                <button onclick="printReceipt()" class="btn btn-primary">🖨️ Print Receipt</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="logout-modal-overlay" id="logoutModal">
+        <div class="logout-modal">
+            <div class="logout-modal-header">
+                <h3>Confirm Logout</h3>
+            </div>
+            <div class="logout-modal-body">
+                <p>Are you sure you want to logout?</p>
+            </div>
+            <div class="logout-modal-footer">
+                <button class="btn btn-secondary" onclick="cancelLogout()">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmLogout()">Logout</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../shared/js/main.js"></script>
+    <script src="../shared/js/dark-mode.js"></script>
+    <script src="../shared/js/header.js"></script>
+    <script src="js/customer-payments.js"></script>
+</body>
+</html>

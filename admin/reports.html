@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - Transaction Processing System</title>
+    <link rel="stylesheet" href="../shared/css/main.css">
+    <link rel="stylesheet" href="../shared/css/components.css">
+</head>
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobileMenuToggle">☰</button>
+    
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="../shared/images/clrw-logo.png" alt="CLRW Logo" class="sidebar-logo-img">
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><span class="nav-item-icon">📊</span><span class="nav-item-text">Dashboard</span></a>
+                <a href="customers.html" class="nav-item"><span class="nav-item-icon">👥</span><span class="nav-item-text">Customers</span></a>
+                <a href="billing.html" class="nav-item"><span class="nav-item-icon">📄</span><span class="nav-item-text">Billing</span></a>
+                <a href="transactions.html" class="nav-item"><span class="nav-item-icon">💳</span><span class="nav-item-text">Transactions</span></a>
+                <a href="reports.html" class="nav-item active"><span class="nav-item-icon">📈</span><span class="nav-item-text">Reports</span></a>
+                <a href="notifications.html" class="nav-item"><span class="nav-item-icon">🔔</span><span class="nav-item-text">Notifications</span></a>
+                <a href="access-control.html" class="nav-item"><span class="nav-item-icon">🔒</span><span class="nav-item-text">Access Control</span></a>
+            </nav>
+        </aside>
+        
+        <main class="main-content">
+            <header class="header">
+                <div>
+                    <h1 class="header-title">Transaction Processing System</h1>
+                    <p class="header-subtitle">Conde Labak Rural Waterworks</p>
+                </div>
+                <div class="header-actions">
+                    <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
+                        🌙
+                    </button>
+                    <div class="user-info-display">
+                        <span class="current-user">Main Admin</span>
+                    </div>
+                    <button class="btn btn-secondary" onclick="handleLogout()">
+                        <span>🚪</span> Logout
+                    </button>
+                </div>
+            </header>
+            
+            <div class="content">
+                <div class="page-header">
+                    <h2 class="page-title">Report Generation</h2>
+                    <p class="page-description">Produces monthly reports on payments, unpaid bills, and water usage trends.</p>
+                </div>
+                
+                <div class="filter-tabs">
+                    <button class="filter-tab active" onclick="filterReports('all')">All</button>
+                    <button class="filter-tab" onclick="filterReports('Collection')">Collection</button>
+                    <button class="filter-tab" onclick="filterReports('Usage')">Usage</button>
+                    <button class="filter-tab" onclick="filterReports('Receivables')">Receivables</button>
+                    <button class="filter-tab" onclick="filterReports('Payment')">Payment</button>
+                </div>
+                
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3 class="table-title">Generated Reports</h3>
+                        <button class="btn btn-primary" onclick="showGenerateReportModal()">
+                            <span>📄</span> Generate New Report
+                        </button>
+                    </div>
+                    <div id="reportsContainer" style="padding: 20px;">
+                        <!-- Reports will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="logout-modal-overlay" id="logoutModal">
+        <div class="logout-modal">
+            <div class="logout-modal-header">
+                <h3>Confirm Logout</h3>
+            </div>
+            <div class="logout-modal-body">
+                <p>Are you sure you want to logout?</p>
+            </div>
+            <div class="logout-modal-footer">
+                <button class="btn btn-secondary" onclick="closeLogoutModal()">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmLogout()">Logout</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../shared/js/main.js"></script>
+    <script src="../shared/js/dark-mode.js"></script>
+    <script src="../shared/js/header.js"></script>
+    <script src="../shared/js/admin-notification-badge.js"></script>
+    <script src="js/reports.js"></script>
+</body>
+</html>

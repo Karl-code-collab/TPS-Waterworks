@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Transaction Processing System</title>
+    <link rel="stylesheet" href="../shared/css/main.css">
+    <link rel="stylesheet" href="../shared/css/components.css">
+    <link rel="stylesheet" href="css/customer.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobileMenuToggle">☰</button>
+    
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="../shared/images/clrw-logo.png" alt="CLRW Logo" class="sidebar-logo-img">
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item active">
+                    <span class="nav-item-icon">📊</span>
+                    <span class="nav-item-text">Dashboard</span>
+                </a>
+                <a href="bills.html" class="nav-item">
+                    <span class="nav-item-icon">📄</span>
+                    <span class="nav-item-text">Bills</span>
+                </a>
+                <a href="consumption.html" class="nav-item">
+                    <span class="nav-item-icon">💧</span>
+                    <span class="nav-item-text">Usage</span>
+                </a>
+                <a href="notifications.html" class="nav-item">
+                    <span class="nav-item-icon">🔔</span>
+                    <span class="nav-item-text">Notifications</span>
+                </a>
+                <a href="profile.html" class="nav-item">
+                    <span class="nav-item-icon">⚙️</span>
+                    <span class="nav-item-text">Settings</span>
+                </a>
+            </nav>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div>
+                    <h1 class="header-title">Transaction Processing System</h1>
+                    <p class="header-subtitle">Conde Labak Rural Waterworks</p>
+                </div>
+                <div class="header-actions">
+                    <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
+                        🌙
+                    </button>
+                    <div class="user-info-display">
+                        <span class="current-user" id="headerCustomerName">Maria Santos</span>
+                    </div>
+                    <button class="btn btn-secondary" onclick="logout()">
+                        <span>🚪</span> Logout
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Content -->
+            <div class="content">
+                <!-- Welcome Section -->
+                <div class="page-header">
+                    <h1 class="page-title">Welcome back, <span id="customerName">Maria Santos</span></h1>
+                    <p class="page-description">Here's your account summary</p>
+                </div>
+                
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-4">
+                    <div class="card stats-card">
+                        <div class="card-header">
+                            <span class="card-title">Outstanding Balance</span>
+                            <div class="card-icon" style="background-color: #FEF3C7;">💰</div>
+                        </div>
+                        <div class="card-value" id="currentBalance">₱1,250.00</div>
+                        <div class="card-change" id="balanceStatus" style="color: #10b981;">-12.5%</div>
+                    </div>
+                    
+                    <div class="card stats-card">
+                        <div class="card-header">
+                            <span class="card-title">This Month's Bill</span>
+                            <div class="card-icon" style="background-color: #D9EAFD;">📄</div>
+                        </div>
+                        <div class="card-value" id="pendingBills">₱625.00</div>
+                        <div class="card-change" style="color: #ef4444;">+5.1%</div>
+                    </div>
+                    
+                    <div class="card stats-card">
+                        <div class="card-header">
+                            <span class="card-title">Water Usage (m³)</span>
+                            <div class="card-icon" style="background-color: #DBEAFE;">💧</div>
+                        </div>
+                        <div class="card-value" id="currentUsage">25.00</div>
+                        <div class="card-change negative" style="color: #10b981;">-2.3%</div>
+                    </div>
+                    
+                    <div class="card stats-card">
+                        <div class="card-header">
+                            <span class="card-title">Account Status</span>
+                            <div class="card-icon" style="background-color: #D1FAE5;">✓</div>
+                        </div>
+                        <div class="card-value" style="font-size: 24px; color: #10b981;">Active</div>
+                        <div class="card-change" style="color: #10b981;">Good standing</div>
+                    </div>
+                </div>
+                
+                <!-- Water Usage Chart and Account Overview -->
+                <div class="grid grid-cols-2" style="margin-top: 20px;">
+                    <!-- Water Usage Chart -->
+                    <div class="chart-card">
+                        <h3 class="chart-card-title">Water Usage Trend</h3>
+                        <p class="chart-subtitle">Monthly consumption vs average (in m³)</p>
+                        <canvas id="usageChart"></canvas>
+                    </div>
+                    
+                    <!-- Account Overview -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title" style="font-size: 16px; font-weight: 600; color: var(--color-text); text-transform: none;">Account Overview</h3>
+                        </div>
+                        <div class="card-content" style="padding: 20px;">
+                            <div class="account-info">
+                                <div class="info-item">
+                                    <div class="info-label">Account Status</div>
+                                    <div class="info-value">
+                                        <span class="badge badge-success" id="accountStatus">Active</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <div class="info-label">Customer Since</div>
+                                    <div class="info-value" id="customerSince">January 2020</div>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <div class="info-label">Service Address</div>
+                                    <div class="info-value" id="serviceAddress">Brgy. Poblacion, Conde Labak</div>
+                                </div>
+                                
+                                <div class="info-item">
+                                    <div class="info-label">Contact Number</div>
+                                    <div class="info-value" id="contactNumber">0917-234-5678</div>
+                                </div>
+                                
+                                <div style="margin-top: 20px;">
+                                    <button class="btn btn-primary" style="width: 100%;" onclick="window.location.href='profile.html'">View Full Details</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Bills Table -->
+                <div class="table-container" style="margin-top: 20px;">
+                    <div class="table-header">
+                        <h3 class="table-title">Recent Bills</h3>
+                        <a href="bills.html" class="view-all-link">View All</a>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>BILL ID</th>
+                                <th>PERIOD</th>
+                                <th>CONSUMPTION</th>
+                                <th>AMOUNT</th>
+                                <th>DUE DATE</th>
+                                <th>STATUS</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentBillsTable">
+                            <tr>
+                                <td>BL001</td>
+                                <td>November 2024</td>
+                                <td>25.00 m³</td>
+                                <td>₱625.00</td>
+                                <td>11/20/2024</td>
+                                <td><span class="badge badge-warning">PENDING</span></td>
+                                <td><button class="btn btn-sm btn-primary">View</button></td>
+                            </tr>
+                            <tr>
+                                <td>BL002</td>
+                                <td>October 2024</td>
+                                <td>22.50 m³</td>
+                                <td>₱562.50</td>
+                                <td>10/20/2024</td>
+                                <td><span class="badge badge-success">PAID</span></td>
+                                <td><button class="btn btn-sm btn-primary">View</button></td>
+                            </tr>
+                            <tr>
+                                <td>BL003</td>
+                                <td>September 2024</td>
+                                <td>20.00 m³</td>
+                                <td>₱500.00</td>
+                                <td>09/20/2024</td>
+                                <td><span class="badge badge-success">PAID</span></td>
+                                <td><button class="btn btn-sm btn-primary">View</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="logout-modal-overlay" id="logoutModal">
+        <div class="logout-modal">
+            <div class="logout-modal-header">
+                <h3>Confirm Logout</h3>
+            </div>
+            <div class="logout-modal-body">
+                <p>Are you sure you want to logout?</p>
+            </div>
+            <div class="logout-modal-footer">
+                <button class="btn btn-secondary" onclick="cancelLogout()">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmLogout()">Logout</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../shared/js/main.js"></script>
+    <script src="../shared/js/dark-mode.js"></script>
+    <script src="../shared/js/header.js"></script>
+    <script src="../shared/js/notification-badge.js"></script>
+    <script src="js/customer-dashboard.js"></script>
+</body>
+</html>

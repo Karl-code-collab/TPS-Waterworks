@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Control - Transaction Processing System</title>
+    <link rel="stylesheet" href="../shared/css/main.css">
+    <link rel="stylesheet" href="../shared/css/components.css">
+</head>
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobileMenuToggle">☰</button>
+    
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="../shared/images/clrw-logo.png" alt="CLRW Logo" class="sidebar-logo-img">
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><span class="nav-item-icon">📊</span><span class="nav-item-text">Dashboard</span></a>
+                <a href="customers.html" class="nav-item"><span class="nav-item-icon">👥</span><span class="nav-item-text">Customers</span></a>
+                <a href="billing.html" class="nav-item"><span class="nav-item-icon">📄</span><span class="nav-item-text">Billing</span></a>
+                <a href="transactions.html" class="nav-item"><span class="nav-item-icon">💳</span><span class="nav-item-text">Transactions</span></a>
+                <a href="reports.html" class="nav-item"><span class="nav-item-icon">📈</span><span class="nav-item-text">Reports</span></a>
+                <a href="notifications.html" class="nav-item"><span class="nav-item-icon">🔔</span><span class="nav-item-text">Notifications</span></a>
+                <a href="access-control.html" class="nav-item active"><span class="nav-item-icon">🔒</span><span class="nav-item-text">Access Control</span></a>
+            </nav>
+        </aside>
+        
+        <main class="main-content">
+            <header class="header">
+                <div>
+                    <h1 class="header-title">Transaction Processing System</h1>
+                    <p class="header-subtitle">Conde Labak Rural Waterworks</p>
+                </div>
+                <div class="header-actions">
+                    <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
+                        🌙
+                    </button>
+                    <div class="user-info-display">
+                        <span class="current-user">Main Admin</span>
+                    </div>
+                    <button class="btn btn-secondary" onclick="handleLogout()">
+                        <span>🚪</span> Logout
+                    </button>
+                </div>
+            </header>
+            
+            <div class="content">
+                <div class="page-header">
+                    <h2 class="page-title">User Access Control</h2>
+                    <p class="page-description">Maintains data security through role-based access for admin, staff, and collectors.</p>
+                </div>
+                
+                <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 15px;">System Roles</h3>
+                <div class="grid grid-cols-4" style="margin-bottom: 30px;">
+                    <div class="role-card">
+                        <div class="role-card-header">
+                            <div class="role-icon admin"></div>
+                            <h4 class="role-name">Administrator</h4>
+                        </div>
+                        <ul class="role-permissions">
+                            <li class="role-permission-item">View All</li>
+                            <li class="role-permission-item">Edit All</li>
+                            <li class="role-permission-item">Generate Reports</li>
+                            <li class="role-permission-item">Manage Users</li>
+                            <li class="role-permission-item">System Settings</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="role-card">
+                        <div class="role-card-header">
+                            <div class="role-icon staff"></div>
+                            <h4 class="role-name">Staff</h4>
+                        </div>
+                        <ul class="role-permissions">
+                            <li class="role-permission-item">View Customers</li>
+                            <li class="role-permission-item">Record Transactions</li>
+                            <li class="role-permission-item">Generate Reports</li>
+                            <li class="role-permission-item">View Analytics</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="role-card">
+                        <div class="role-card-header">
+                            <div class="role-icon collector"></div>
+                            <h4 class="role-name">Collector</h4>
+                        </div>
+                        <ul class="role-permissions">
+                            <li class="role-permission-item">View Customers</li>
+                            <li class="role-permission-item">Record Payments</li>
+                            <li class="role-permission-item">View Bills</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3 class="table-title">Active Users</h3>
+                        <button class="btn btn-primary" onclick="showAddUserModal()">
+                            <span>+</span> Add User
+                        </button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User ID</th>
+                                <th>Name</th>
+                                <th>Role</th>
+                                <th>Email</th>
+                                <th>Status</th>
+                                <th>Last Login</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Add New User</h3>
+                <button class="modal-close" onclick="closeAddUserModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addUserForm">
+                    <input type="hidden" id="userIdField" value="">
+                    
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" id="userName" class="form-input" placeholder="e.g., Juan Dela Cruz" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" id="userEmail" class="form-input" placeholder="e.g., juan.delacruz@clrw.gov.ph" required>
+                    </div>
+                    
+                    <div id="passwordFields">
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <input type="password" id="userPassword" class="form-input" placeholder="Minimum 8 characters" minlength="8">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Confirm Password</label>
+                            <input type="password" id="userPasswordConfirm" class="form-input" placeholder="Re-enter password" minlength="8">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Role</label>
+                        <select id="userRole" class="form-input" required>
+                            <option value="">Select a role...</option>
+                            <option value="Administrator">Administrator</option>
+                            <option value="Staff">Staff</option>
+                            <option value="Collector">Collector</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select id="userStatus" class="form-input" required>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeAddUserModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary" onclick="submitAddUser(event)">Save User</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="logout-modal-overlay" id="logoutModal">
+        <div class="logout-modal">
+            <div class="logout-modal-header">
+                <h3>Confirm Logout</h3>
+            </div>
+            <div class="logout-modal-body">
+                <p>Are you sure you want to logout?</p>
+            </div>
+            <div class="logout-modal-footer">
+                <button class="btn btn-secondary" onclick="closeLogoutModal()">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmLogout()">Logout</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../shared/js/main.js"></script>
+    <script src="../shared/js/dark-mode.js"></script>
+    <script src="../shared/js/header.js"></script>
+    <script src="../shared/js/admin-notification-badge.js"></script>
+    <script src="js/access-control.js"></script>
+</body>
+</html>

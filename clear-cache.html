@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clear Browser Data</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+        }
+        .success {
+            color: #28a745;
+            font-size: 48px;
+            margin: 20px 0;
+        }
+        button {
+            padding: 15px 30px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 18px;
+            margin: 10px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <h1>Browser Data Cleared!</h1>
+    <div class="success">✓</div>
+    <p>Your browser's local storage, session storage, and cookies have been cleared.</p>
+    
+    <div class="info">
+        <h3>What was cleared:</h3>
+        <ul id="clearedItems"></ul>
+    </div>
+    
+    <button onclick="window.location.href='index.html'">Go to Login Page</button>
+    <button onclick="clearAgain()">Clear Again</button>
+
+    <script>
+        function clearEverything() {
+            const clearedItems = [];
+            
+            // Clear localStorage
+            const localStorageKeys = Object.keys(localStorage);
+            if (localStorageKeys.length > 0) {
+                clearedItems.push(`Local Storage (${localStorageKeys.length} items): ${localStorageKeys.join(', ')}`);
+            }
+            localStorage.clear();
+            
+            // Clear sessionStorage
+            const sessionStorageKeys = Object.keys(sessionStorage);
+            if (sessionStorageKeys.length > 0) {
+                clearedItems.push(`Session Storage (${sessionStorageKeys.length} items): ${sessionStorageKeys.join(', ')}`);
+            }
+            sessionStorage.clear();
+            
+            // Clear cookies
+            const cookies = document.cookie.split(';');
+            for (let cookie of cookies) {
+                const name = cookie.split('=')[0].trim();
+                document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/';
+                clearedItems.push(`Cookie: ${name}`);
+            }
+            
+            if (clearedItems.length === 0) {
+                clearedItems.push('No stored data found');
+            }
+            
+            return clearedItems;
+        }
+        
+        function clearAgain() {
+            const items = clearEverything();
+            const list = document.getElementById('clearedItems');
+            list.innerHTML = '';
+            items.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                list.appendChild(li);
+            });
+        }
+        
+        // Clear on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            const items = clearEverything();
+            const list = document.getElementById('clearedItems');
+            items.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                list.appendChild(li);
+            });
+        });
+    </script>
+</body>
+</html>

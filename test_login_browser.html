@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: #f5f5f5;
+        }
+        button {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Login Test Page</h1>
+    <p>This page tests the login API endpoint directly.</p>
+    
+    <div>
+        <h3>Test CS001 Login</h3>
+        <button onclick="testLogin('CS001', 'password')">Test CS001 / password</button>
+    </div>
+    
+    <div style="margin-top: 20px;">
+        <h3>Test Admin Login</h3>
+        <button onclick="testLogin('admin@clrw.com', 'password123')">Test admin@clrw.com / password123</button>
+    </div>
+    
+    <div style="margin-top: 20px;">
+        <h3>Test Staff Login</h3>
+        <button onclick="testLogin('staff1@clrw.com', 'password123')">Test staff1@clrw.com / password123</button>
+    </div>
+    
+    <div id="result" class="result" style="display: none;">
+        <h3>Result:</h3>
+        <pre id="resultText"></pre>
+    </div>
+
+    <script>
+        async function testLogin(username, password) {
+            const resultDiv = document.getElementById('result');
+            const resultText = document.getElementById('resultText');
+            
+            resultDiv.style.display = 'block';
+            resultText.textContent = 'Testing login...';
+            
+            try {
+                console.log('Testing login with:', username, password);
+                
+                const requestBody = {
+                    action: 'unified_login',
+                    username: username,
+                    password: password
+                };
+                
+                console.log('Request body:', requestBody);
+                
+                const response = await fetch('shared/api/auth.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+                
+                console.log('Response status:', response.status);
+                console.log('Response headers:', [...response.headers.entries()]);
+                
+                const contentType = response.headers.get('content-type');
+                console.log('Content-Type:', contentType);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const text = await response.text();
+                console.log('Response text:', text);
+                
+                let result;
+                try {
+                    result = JSON.parse(text);
+                } catch (e) {
+                    throw new Error('Failed to parse JSON: ' + text);
+                }
+                
+                console.log('Parsed result:', result);
+                
+                if (result.success) {
+                    resultText.innerHTML = '<span class="success">✓ LOGIN SUCCESSFUL</span>\n\n' + 
+                        JSON.stringify(result, null, 2);
+                } else {
+                    resultText.innerHTML = '<span class="error">✗ LOGIN FAILED</span>\n\n' + 
+                        JSON.stringify(result, null, 2);
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                resultText.innerHTML = '<span class="error">✗ ERROR</span>\n\n' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

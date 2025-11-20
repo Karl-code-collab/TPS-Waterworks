@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction Status Test</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        .test-section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        h1 { color: #1e293b; margin-bottom: 10px; }
+        h2 { color: #3b82f6; font-size: 18px; margin-bottom: 15px; }
+        .status { 
+            padding: 8px 16px; 
+            border-radius: 6px; 
+            font-weight: 600; 
+            display: inline-block;
+            margin: 5px;
+        }
+        .status.verified { background: #d1fae5; color: #065f46; }
+        .status.rejected { background: #fee2e2; color: #991b1b; }
+        .status.pending { background: #fef3c7; color: #92400e; }
+        .test-result {
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 6px;
+            border-left: 4px solid;
+        }
+        .success { background: #d1fae5; border-color: #10b981; color: #065f46; }
+        .error { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+        .info { background: #dbeafe; border-color: #3b82f6; color: #1e40af; }
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        }
+        button:hover { background: #2563eb; }
+        pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-size: 13px;
+        }
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #1e293b;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Transaction Status System Test</h1>
+    <p style="color: #64748b; margin-bottom: 30px;">Test the payment approval/rejection system with payment_status tracking</p>
+
+    <div class="test-section">
+        <h2>📊 Database Status Check</h2>
+        <button onclick="checkDatabase()">Check Database Schema</button>
+        <div id="dbResult"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>💳 Load Transactions</h2>
+        <button onclick="loadTransactions()">Fetch All Transactions</button>
+        <div id="transactionsResult"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>📝 Status Examples</h2>
+        <p>Payment Status Badges:</p>
+        <span class="status verified">✓ Verified</span>
+        <span class="status rejected">✗ Rejected</span>
+        <span class="status pending">⏳ Pending</span>
+        
+        <table style="margin-top: 20px;">
+            <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>TXN001</td>
+                    <td>Payment</td>
+                    <td>₱1,250.00</td>
+                    <td><span class="badge badge-success">✓ Verified</span></td>
+                    <td>Approved by admin</td>
+                </tr>
+                <tr>
+                    <td>TXN002</td>
+                    <td>Payment</td>
+                    <td>₱875.00</td>
+                    <td><span class="badge badge-danger">✗ Rejected</span></td>
+                    <td>Invalid reference number</td>
+                </tr>
+                <tr>
+                    <td>TXN003</td>
+                    <td>Payment</td>
+                    <td>₱2,100.00</td>
+                    <td><span class="badge badge-warning">⏳ Pending</span></td>
+                    <td>Awaiting admin verification</td>
+                </tr>
+                <tr>
+                    <td>TXN004</td>
+                    <td>Billing</td>
+                    <td>₱1,450.00</td>
+                    <td style="color: #94a3b8;">—</td>
+                    <td>Not a payment transaction</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="test-section">
+        <h2>📋 Testing Checklist</h2>
+        <div class="test-result info">
+            <strong>Manual Testing Steps:</strong>
+            <ol style="margin: 10px 0 0 20px; line-height: 1.8;">
+                <li>✅ Run SQL migration: <code>database/add_transaction_status.sql</code></li>
+                <li>✅ Go to Customer Portal → Submit a payment with proof</li>
+                <li>✅ Go to Admin → Notifications → Find the payment</li>
+                <li>✅ Click "View & Verify Payment" button</li>
+                <li>✅ Test "Approve Payment" - Check if:
+                    <ul style="margin-left: 20px;">
+                        <li>Transaction status changes to "Verified"</li>
+                        <li>Bill status changes to "Paid"</li>
+                        <li>Customer receives approval notification</li>
+                    </ul>
+                </li>
+                <li>✅ Test "Reject Payment" - Check if:
+                    <ul style="margin-left: 20px;">
+                        <li>Transaction status changes to "Rejected"</li>
+                        <li>Bill status reverts to "Pending"</li>
+                        <li>Customer balance is restored</li>
+                        <li>Customer receives rejection notification</li>
+                    </ul>
+                </li>
+                <li>✅ Go to Admin → Transactions → Verify status column appears</li>
+                <li>✅ Verify badges display correctly (Verified/Rejected/Pending)</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>🔍 SQL Queries for Verification</h2>
+        <pre>-- Check if column exists
+SHOW COLUMNS FROM transactions LIKE 'payment_status';
+
+-- View all transactions with status
+SELECT transaction_id, customer_id, type, amount, 
+       method, payment_status, date_time 
+FROM transactions 
+WHERE type = 'Payment'
+ORDER BY date_time DESC 
+LIMIT 10;
+
+-- Count transactions by status
+SELECT payment_status, COUNT(*) as count
+FROM transactions
+WHERE type = 'Payment'
+GROUP BY payment_status;
+
+-- Find rejected payments
+SELECT t.transaction_id, c.name, t.amount, t.payment_status, t.date_time
+FROM transactions t
+JOIN customers c ON t.customer_id = c.customer_id
+WHERE t.payment_status = 'Rejected'
+ORDER BY t.date_time DESC;</pre>
+    </div>
+
+    <script>
+        async function checkDatabase() {
+            const result = document.getElementById('dbResult');
+            result.innerHTML = '<div class="test-result info">Checking database schema...</div>';
+            
+            try {
+                // This would need to connect to your API
+                result.innerHTML = `
+                    <div class="test-result success">
+                        <strong>✓ Instructions:</strong><br>
+                        Run this SQL query in phpMyAdmin to check:<br><br>
+                        <code>SHOW COLUMNS FROM transactions LIKE 'payment_status';</code><br><br>
+                        You should see a column with ENUM type: ('Pending', 'Verified', 'Rejected')
+                    </div>
+                `;
+            } catch (error) {
+                result.innerHTML = `<div class="test-result error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function loadTransactions() {
+            const result = document.getElementById('transactionsResult');
+            result.innerHTML = '<div class="test-result info">Loading transactions...</div>';
+            
+            try {
+                const response = await fetch('../shared/api/transactions.php');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const transactions = data.data.slice(0, 5); // Show first 5
+                    
+                    let html = '<table><thead><tr><th>ID</th><th>Type</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead><tbody>';
+                    
+                    transactions.forEach(txn => {
+                        const status = txn.payment_status || 'Verified';
+                        let badge = '';
+                        
+                        if (txn.type === 'Payment') {
+                            if (status === 'Verified') {
+                                badge = '<span class="badge badge-success">✓ Verified</span>';
+                            } else if (status === 'Rejected') {
+                                badge = '<span class="badge badge-danger">✗ Rejected</span>';
+                            } else {
+                                badge = '<span class="badge badge-warning">⏳ Pending</span>';
+                            }
+                        } else {
+                            badge = '<span style="color: #94a3b8;">—</span>';
+                        }
+                        
+                        html += `<tr>
+                            <td>${txn.transaction_id}</td>
+                            <td>${txn.type}</td>
+                            <td>${txn.customer_name || 'N/A'}</td>
+                            <td>₱${parseFloat(txn.amount).toLocaleString('en-PH', {minimumFractionDigits: 2})}</td>
+                            <td>${badge}</td>
+                        </tr>`;
+                    });
+                    
+                    html += '</tbody></table>';
+                    
+                    result.innerHTML = `
+                        <div class="test-result success">
+                            <strong>✓ Loaded ${transactions.length} transactions</strong>
+                        </div>
+                        ${html}
+                    `;
+                } else {
+                    result.innerHTML = `<div class="test-result error">Error: ${data.message || 'Failed to load'}</div>`;
+                }
+            } catch (error) {
+                result.innerHTML = `<div class="test-result error">Error: ${error.message}<br><br>Make sure you're logged in as admin and the API is accessible.</div>`;
+            }
+        }
+    </script>
+</body>
+</html>

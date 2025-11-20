@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transactions - Transaction Processing System</title>
+    <link rel="stylesheet" href="../shared/css/main.css">
+    <link rel="stylesheet" href="../shared/css/components.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobileMenuToggle">☰</button>
+    
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="../shared/images/clrw-logo.png" alt="CLRW Logo" class="sidebar-logo-img">
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><span class="nav-item-icon">📊</span><span class="nav-item-text">Dashboard</span></a>
+                <a href="customers.html" class="nav-item"><span class="nav-item-icon">👥</span><span class="nav-item-text">Customers</span></a>
+                <a href="billing.html" class="nav-item"><span class="nav-item-icon">📄</span><span class="nav-item-text">Billing</span></a>
+                <a href="transactions.html" class="nav-item active"><span class="nav-item-icon">💳</span><span class="nav-item-text">Transactions</span></a>
+                <a href="reports.html" class="nav-item"><span class="nav-item-icon">📈</span><span class="nav-item-text">Reports</span></a>
+                <a href="notifications.html" class="nav-item"><span class="nav-item-icon">🔔</span><span class="nav-item-text">Notifications</span></a>
+                <a href="access-control.html" class="nav-item"><span class="nav-item-icon">🔒</span><span class="nav-item-text">Access Control</span></a>
+            </nav>
+        </aside>
+        
+        <main class="main-content">
+            <header class="header">
+                <div>
+                    <h1 class="header-title">Transaction Processing System</h1>
+                    <p class="header-subtitle">Conde Labak Rural Waterworks</p>
+                </div>
+                <div class="header-actions">
+                    <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
+                        🌙
+                    </button>
+                    <div class="user-info-display">
+                        <span class="current-user">Main Admin</span>
+                    </div>
+                    <button class="btn btn-secondary" onclick="handleLogout()">
+                        <span>🚪</span> Logout
+                    </button>
+                </div>
+            </header>
+            
+            <div class="content">
+                <div class="page-header">
+                    <h2 class="page-title">Transaction Recording</h2>
+                    <p class="page-description">Logs all financial transactions in real-time for transparency and easy auditing.</p>
+                </div>
+                
+                <div class="grid grid-cols-4" style="margin-bottom: 20px;">
+                    <div class="card stats-card">
+                        <span class="card-title">Today's Transactions</span>
+                        <div class="card-value" id="todayTransactions">0</div>
+                    </div>
+                    <div class="card stats-card">
+                        <span class="card-title">Today's Inflows</span>
+                        <div class="card-value" style="color: #10b981;" id="todayInflows">₱0.00</div>
+                    </div>
+                    <div class="card stats-card">
+                        <span class="card-title">Today's Outflows</span>
+                        <div class="card-value" style="color: #ef4444;" id="todayOutflows">₱0.00</div>
+                    </div>
+                    <div class="card stats-card">
+                        <span class="card-title">Net Today</span>
+                        <div class="card-value" id="netToday">₱0.00</div>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3 class="table-title">All Transactions</h3>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Transaction ID</th>
+                                <th>Type</th>
+                                <th>Customer</th>
+                                <th>Amount</th>
+                                <th>Date & Time</th>
+                                <th>Method</th>
+                                <th>Reference</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionsTableBody">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Payment Verification Modal -->
+    <div id="paymentVerificationModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 800px; background: white; border-radius: 12px; max-height: 90vh; overflow-y: auto; position: relative;">
+            <div class="modal-header" style="background: #3b82f6; color: white; padding: 20px; border-radius: 12px 12px 0 0; border: none;">
+                <h3 style="margin: 0; font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 8px; color: white;">
+                    <span>💳</span> Payment Verification
+                </h3>
+                <button class="modal-close" onclick="closePaymentModal()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: white; padding: 0; line-height: 1;">✕</button>
+            </div>
+            <div class="modal-body" style="padding: 24px;">
+                <!-- Transaction Information -->
+                <div class="modal-section" style="margin-bottom: 24px;">
+                    <h4 class="section-title" style="font-size: 14px; font-weight: 600; color: #1e293b; margin-bottom: 16px; display: flex; align-items: center; gap: 6px;">📋 Transaction Information</h4>
+                    <div class="grid grid-cols-2" style="gap: 16px;">
+                        <div>
+                            <label class="label" style="font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; display: block;">TRANSACTION ID</label>
+                            <p id="modalTransactionId" class="value" style="font-size: 14px; font-weight: 600; color: #3b82f6; margin: 0;">—</p>
+                        </div>
+                        <div>
+                            <label class="label" style="font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; display: block;">CUSTOMER NAME</label>
+                            <p id="modalCustomerName" class="value" style="font-size: 14px; font-weight: 500; color: #0f172a; margin: 0;">—</p>
+                        </div>
+                        <div>
+                            <label class="label" style="font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; display: block;">PAYMENT METHOD</label>
+                            <p id="modalPaymentMethod" class="value" style="font-size: 14px; font-weight: 500; color: #0f172a; margin: 0;">—</p>
+                        </div>
+                        <div>
+                            <label class="label" style="font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; display: block;">DATE & TIME</label>
+                            <p id="modalDateTime" class="value" style="font-size: 14px; font-weight: 500; color: #0f172a; margin: 0;">—</p>
+                        </div>
+                        <div>
+                            <label class="label" style="font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; display: block;">REFERENCE NUMBER</label>
+                            <p id="modalReference" class="value" style="font-size: 14px; font-weight: 500; color: #0f172a; margin: 0;">—</p>
+                        </div>
+                        <div>
+                            <label class="label" style="font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; display: block;">AMOUNT PAID</label>
+                            <p id="modalAmount" class="value" style="color: #10b981; font-weight: 700; font-size: 20px; margin: 0;">—</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Proof of Payment -->
+                <div class="modal-section">
+                    <h4 class="section-title" style="font-size: 14px; font-weight: 600; color: #1e293b; margin-bottom: 16px; display: flex; align-items: center; gap: 6px;">📄 Proof of Payment</h4>
+                    <div class="proof-container" id="proofContainer" style="background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 8px; padding: 20px; text-align: center; min-height: 200px; display: flex; align-items: center; justify-content: center;">
+                        <p style="color: #94a3b8; text-align: center;">No proof of payment available</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="padding: 20px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 12px; background: #f8fafc; border-radius: 0 0 12px 12px;">
+                <button class="btn btn-secondary" onclick="closePaymentModal()" style="padding: 10px 20px; border-radius: 6px; font-weight: 500;">
+                    <span style="margin-right: 5px;">←</span> Close
+                </button>
+                <button id="rejectPaymentBtn" class="btn btn-danger" onclick="rejectPayment()" style="padding: 10px 20px; border-radius: 6px; font-weight: 500;">
+                    <span style="margin-right: 5px;">✗</span> Reject Payment
+                </button>
+                <button id="approvePaymentBtn" class="btn btn-success" onclick="approvePayment()" style="padding: 10px 20px; border-radius: 6px; font-weight: 500;">
+                    <span style="margin-right: 5px;">✓</span> Approve Payment
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="logout-modal-overlay" id="logoutModal">
+        <div class="logout-modal">
+            <div class="logout-modal-header">
+                <h3>Confirm Logout</h3>
+            </div>
+            <div class="logout-modal-body">
+                <p>Are you sure you want to logout?</p>
+            </div>
+            <div class="logout-modal-footer">
+                <button class="btn btn-secondary" onclick="closeLogoutModal()">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmLogout()">Logout</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../shared/js/main.js"></script>
+    <script src="../shared/js/dark-mode.js"></script>
+    <script src="../shared/js/header.js"></script>
+    <script src="../shared/js/admin-notification-badge.js"></script>
+    <script src="../shared/js/modals.js"></script>
+    <script src="js/transactions.js"></script>
+</body>
+</html>

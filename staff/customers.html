@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customers - Staff Portal</title>
+    <link rel="stylesheet" href="../shared/css/main.css">
+    <link rel="stylesheet" href="../shared/css/components.css">
+    <link rel="stylesheet" href="css/staff.css">
+</head>
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobileMenuToggle">☰</button>
+    
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="../shared/images/clrw-logo.png" alt="CLRW Logo" class="sidebar-logo-img">
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <span class="nav-item-icon">📊</span>
+                    <span class="nav-item-text">Dashboard</span>
+                </a>
+                <a href="customers.html" class="nav-item active">
+                    <span class="nav-item-icon">👥</span>
+                    <span class="nav-item-text">Customers</span>
+                </a>
+                <a href="meter-reading.html" class="nav-item">
+                    <span class="nav-item-icon">📝</span>
+                    <span class="nav-item-text">Meter Reading</span>
+                </a>
+                <a href="reports.html" class="nav-item">
+                    <span class="nav-item-icon">📈</span>
+                    <span class="nav-item-text">Reports</span>
+                </a>
+                <a href="analytics.html" class="nav-item">
+                    <span class="nav-item-icon">📉</span>
+                    <span class="nav-item-text">Analytics</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div>
+                    <h1 class="header-title">Transaction Processing System</h1>
+                    <p class="header-subtitle">Conde Labak Rural Waterworks</p>
+                </div>
+                <div class="header-actions">
+                    <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
+                        🌙
+                    </button>
+                    <div class="user-info-display">
+                        <span class="current-user" id="headerStaffName">Staff User</span>
+                    </div>
+                    <button class="btn btn-secondary" onclick="handleLogout()">
+                        <span>🚪</span> Logout
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <div class="content">
+                <div class="page-header">
+                    <h1 class="page-title">Customer List</h1>
+                    <p class="page-description">View all active customers and their information</p>
+                </div>
+
+                <!-- Search and Filter -->
+                <div class="card" style="margin-bottom: 20px;">
+                    <div class="card-body" style="padding: 20px;">
+                        <div style="display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center;">
+                            <input type="text" id="searchCustomer" class="input" placeholder="🔍 Search by name, account number, or meter number..." oninput="filterCustomers()">
+                            <select id="filterStatus" class="input" style="width: 200px;" onchange="filterCustomers()">
+                                <option value="all">All Customers</option>
+                                <option value="with-reading">With Readings</option>
+                                <option value="no-reading">No Readings Yet</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customers Table -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="table-title">👥 ALL CUSTOMERS</h3>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>CUSTOMER NAME</th>
+                                <th>ACCOUNT NO.</th>
+                                <th>METER NO.</th>
+                                <th>ADDRESS</th>
+                                <th>CONTACT</th>
+                                <th>INSTALLATION DATE</th>
+                                <th>LAST READING</th>
+                                <th>STATUS</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customersTableBody">
+                            <tr>
+                                <td colspan="9" style="text-align: center; padding: 2rem; color: #6B7280;">Loading customers...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="logout-modal-overlay" id="logoutModal">
+        <div class="logout-modal">
+            <div class="logout-modal-header">
+                <h3>Confirm Logout</h3>
+            </div>
+            <div class="logout-modal-body">
+                <p>Are you sure you want to logout?</p>
+            </div>
+            <div class="logout-modal-footer">
+                <button class="btn btn-secondary" onclick="closeLogoutModal()">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmLogout()">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Details Modal -->
+    <div class="reading-modal-overlay" id="customerDetailsModal">
+        <div class="reading-modal">
+            <div class="reading-modal-header">
+                <h3>Customer Details</h3>
+                <button class="modal-close" onclick="closeCustomerDetailsModal()">&times;</button>
+            </div>
+            <div style="padding: 24px;">
+                <div class="customer-details-grid">
+                    <div class="detail-item">
+                        <label>Account Number</label>
+                        <div class="detail-value" id="detailAccountNo">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <label>Customer Name</label>
+                        <div class="detail-value" id="detailName">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <label>Meter Number</label>
+                        <div class="detail-value" id="detailMeterNo">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <label>Meter Type</label>
+                        <div class="detail-value" id="detailMeterType">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <label>Installation Date</label>
+                        <div class="detail-value" id="detailInstallDate">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <label>Address</label>
+                        <div class="detail-value" id="detailAddress">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <label>Contact Number</label>
+                        <div class="detail-value" id="detailContact">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <label>Email</label>
+                        <div class="detail-value" id="detailEmail">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <label>Last Reading Date</label>
+                        <div class="detail-value" id="detailLastReading">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <label>Status</label>
+                        <div class="detail-value" id="detailStatus">-</div>
+                    </div>
+                </div>
+                <div style="margin-top: 24px; padding-top: 24px; border-top: 2px solid #BCCCDC; display: flex; gap: 12px; justify-content: flex-end;">
+                    <button class="btn btn-secondary" onclick="closeCustomerDetailsModal()">Close</button>
+                    <button class="btn btn-primary" onclick="recordReadingFromDetails()">📝 Record Reading</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../shared/js/main.js"></script>
+    <script src="../shared/js/dark-mode.js"></script>
+    <script src="../shared/js/header.js"></script>
+    <script src="js/staff-customers.js"></script>
+</body>
+</html>

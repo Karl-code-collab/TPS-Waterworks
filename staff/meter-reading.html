@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meter Reading - Staff Portal</title>
+    <link rel="stylesheet" href="../shared/css/main.css">
+    <link rel="stylesheet" href="../shared/css/components.css">
+    <link rel="stylesheet" href="css/staff.css">
+</head>
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobileMenuToggle">☰</button>
+    
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="../shared/images/clrw-logo.png" alt="CLRW Logo" class="sidebar-logo-img">
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <span class="nav-item-icon">📊</span>
+                    <span class="nav-item-text">Dashboard</span>
+                </a>
+                <a href="customers.html" class="nav-item">
+                    <span class="nav-item-icon">👥</span>
+                    <span class="nav-item-text">Customers</span>
+                </a>
+                <a href="meter-reading.html" class="nav-item active">
+                    <span class="nav-item-icon">📝</span>
+                    <span class="nav-item-text">Meter Reading</span>
+                </a>
+                <a href="reports.html" class="nav-item">
+                    <span class="nav-item-icon">📈</span>
+                    <span class="nav-item-text">Reports</span>
+                </a>
+                <a href="analytics.html" class="nav-item">
+                    <span class="nav-item-icon">📉</span>
+                    <span class="nav-item-text">Analytics</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div>
+                    <h1 class="header-title">Transaction Processing System</h1>
+                    <p class="header-subtitle">Conde Labak Rural Waterworks</p>
+                </div>
+                <div class="header-actions">
+                    <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
+                        🌙
+                    </button>
+                    <div class="user-info-display">
+                        <span class="current-user" id="headerStaffName">Staff User</span>
+                    </div>
+                    <button class="btn btn-secondary" onclick="handleLogout()">
+                        <span>🚪</span> Logout
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <div class="content">
+                <div class="page-header">
+                    <h1 class="page-title">Meter Reading Entry</h1>
+                    <p class="page-description">Record monthly water meter readings for customers</p>
+                </div>
+
+                <!-- Reading Form Card -->
+                <div class="card" style="max-width: 800px; margin: 0 auto;">
+                    <div class="card-header">
+                        <h3 class="table-title">📝 RECORD NEW READING</h3>
+                    </div>
+                    <div style="padding: 24px;">
+                        <form id="meterReadingForm" onsubmit="submitReading(event)">
+                            <div class="form-group">
+                                <label for="customerSelect">Select Customer *</label>
+                                <select id="customerSelect" name="customer_id" required onchange="loadCustomerInfo()">
+                                    <option value="">-- Select Customer --</option>
+                                </select>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="accountNumber">Account Number</label>
+                                    <input type="text" id="accountNumber" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label for="meterNumber">Meter Number</label>
+                                    <input type="text" id="meterNumber" readonly>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="previousReading">Previous Reading (m³) *</label>
+                                    <input type="number" id="previousReading" name="previous_reading" step="0.01" required readonly style="background: #f1f5f9;">
+                                </div>
+                                <div class="form-group">
+                                    <label for="presentReading">Present Reading (m³) *</label>
+                                    <input type="number" id="presentReading" name="present_reading" step="0.01" required oninput="calculateConsumption()">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="consumption">Consumption (m³)</label>
+                                <input type="number" id="consumption" step="0.01" readonly style="background: #D9EAFD; font-weight: 700; font-size: 18px; color: #1e40af;">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="billingDate">Reading Date *</label>
+                                <input type="date" id="billingDate" name="billing_date" required>
+                            </div>
+
+                            <div class="form-group" style="background: #F8FAFC; padding: 16px; border-radius: 8px; border: 2px solid #BCCCDC;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span style="font-weight: 600; color: #374151;">Minimum Charge:</span>
+                                    <span style="font-weight: 700; color: #1e40af;">₱175.00</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span style="font-weight: 600; color: #374151;">Rate per m³:</span>
+                                    <span style="font-weight: 700; color: #1e40af;">₱25.00</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; border-top: 2px solid #BCCCDC; padding-top: 12px; margin-top: 8px;">
+                                    <span style="font-weight: 700; color: #374151; font-size: 16px;">Total Amount:</span>
+                                    <span id="totalAmount" style="font-weight: 800; color: #059669; font-size: 20px;">₱0.00</span>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; padding-top: 24px; border-top: 2px solid #BCCCDC;">
+                                <button type="button" class="btn btn-secondary" onclick="resetForm()">Clear Form</button>
+                                <button type="submit" class="btn btn-primary" id="submitButton">Save Reading
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Recent Readings -->
+                <div class="card" style="margin-top: 24px;">
+                    <div class="card-header">
+                        <h3 class="table-title">📋 TODAY'S READINGS</h3>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>TIME</th>
+                                <th>CUSTOMER</th>
+                                <th>ACCOUNT NO.</th>
+                                <th>PREVIOUS</th>
+                                <th>PRESENT</th>
+                                <th>CONSUMPTION</th>
+                                <th>AMOUNT</th>
+                            </tr>
+                        </thead>
+                        <tbody id="todaysReadingsTable">
+                            <tr>
+                                <td colspan="7" style="text-align: center; padding: 2rem; color: #6B7280;">No readings recorded today</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="logout-modal-overlay" id="logoutModal">
+        <div class="logout-modal">
+            <div class="logout-modal-header">
+                <h3>Confirm Logout</h3>
+            </div>
+            <div class="logout-modal-body">
+                <p>Are you sure you want to logout?</p>
+            </div>
+            <div class="logout-modal-footer">
+                <button class="btn btn-secondary" onclick="closeLogoutModal()">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmLogout()">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="reading-modal-overlay" id="successModal">
+        <div class="reading-modal" style="max-width: 400px;">
+            <div style="padding: 32px; text-align: center;">
+                <div style="font-size: 64px; margin-bottom: 16px;">✅</div>
+                <h3 style="font-size: 24px; font-weight: 700; color: #059669; margin-bottom: 12px;">Reading Saved!</h3>
+                <p style="color: #6B7280; margin-bottom: 24px;">Meter reading has been recorded successfully.</p>
+                <button class="btn btn-primary" onclick="closeSuccessModal()" style="width: 100%;">Continue</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../shared/js/main.js"></script>
+    <script src="../shared/js/dark-mode.js"></script>
+    <script src="../shared/js/header.js"></script>
+    <script src="js/staff-meter-reading.js"></script>
+</body>
+</html>

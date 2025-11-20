@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - Staff Portal</title>
+    <link rel="stylesheet" href="../shared/css/main.css">
+    <link rel="stylesheet" href="../shared/css/components.css">
+    <link rel="stylesheet" href="css/staff.css">
+</head>
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobileMenuToggle">☰</button>
+    
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="../shared/images/clrw-logo.png" alt="CLRW Logo" class="sidebar-logo-img">
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <span class="nav-item-icon">📊</span>
+                    <span class="nav-item-text">Dashboard</span>
+                </a>
+                <a href="customers.html" class="nav-item">
+                    <span class="nav-item-icon">👥</span>
+                    <span class="nav-item-text">Customers</span>
+                </a>
+                <a href="meter-reading.html" class="nav-item">
+                    <span class="nav-item-icon">📝</span>
+                    <span class="nav-item-text">Meter Reading</span>
+                </a>
+                <a href="reports.html" class="nav-item active">
+                    <span class="nav-item-icon">📈</span>
+                    <span class="nav-item-text">Reports</span>
+                </a>
+                <a href="analytics.html" class="nav-item">
+                    <span class="nav-item-icon">📉</span>
+                    <span class="nav-item-text">Analytics</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div>
+                    <h1 class="header-title">Transaction Processing System</h1>
+                    <p class="header-subtitle">Conde Labak Rural Waterworks</p>
+                </div>
+                <div class="header-actions">
+                    <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
+                        🌙
+                    </button>
+                    <div class="user-info-display">
+                        <span class="current-user" id="headerStaffName">Staff User</span>
+                    </div>
+                    <button class="btn btn-secondary" onclick="handleLogout()">
+                        <span>🚪</span> Logout
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <div class="content">
+                <div class="page-header">
+                    <h1 class="page-title">Reports</h1>
+                    <p class="page-description">Generate and view various reports</p>
+                </div>
+
+                <!-- Report Options -->
+                <div class="grid grid-cols-3" style="margin-bottom: 24px;">
+                    <div class="card" style="cursor: pointer;" onclick="generateReport('daily')">
+                        <div class="card-body" style="text-align: center; padding: 32px;">
+                            <div style="font-size: 48px; margin-bottom: 12px;">📅</div>
+                            <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">Daily Report</h3>
+                            <p style="color: #6B7280; font-size: 14px;">Today's meter readings</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card" style="cursor: pointer;" onclick="generateReport('weekly')">
+                        <div class="card-body" style="text-align: center; padding: 32px;">
+                            <div style="font-size: 48px; margin-bottom: 12px;">📊</div>
+                            <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">Weekly Report</h3>
+                            <p style="color: #6B7280; font-size: 14px;">This week's summary</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card" style="cursor: pointer;" onclick="generateReport('monthly')">
+                        <div class="card-body" style="text-align: center; padding: 32px;">
+                            <div style="font-size: 48px; margin-bottom: 12px;">📈</div>
+                            <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">Monthly Report</h3>
+                            <p style="color: #6B7280; font-size: 14px;">Current month statistics</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Report Display -->
+                <div class="card">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3 class="table-title" id="reportTitle">📋 SELECT A REPORT</h3>
+                        <button class="btn btn-primary" id="printButton" onclick="printReport()" style="display: none;">
+                            🖨️ Print Report
+                        </button>
+                    </div>
+                    <div id="reportContent" style="padding: 24px; min-height: 300px;">
+                        <div style="text-align: center; padding: 64px 20px; color: #6B7280;">
+                            <div style="font-size: 64px; margin-bottom: 16px;">📄</div>
+                            <p style="font-size: 18px; font-weight: 600;">Select a report type above to view</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="logout-modal-overlay" id="logoutModal">
+        <div class="logout-modal">
+            <div class="logout-modal-header">
+                <h3>Confirm Logout</h3>
+            </div>
+            <div class="logout-modal-body">
+                <p>Are you sure you want to logout?</p>
+            </div>
+            <div class="logout-modal-footer">
+                <button class="btn btn-secondary" onclick="closeLogoutModal()">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmLogout()">Logout</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../shared/js/main.js"></script>
+    <script src="../shared/js/dark-mode.js"></script>
+    <script src="../shared/js/header.js"></script>
+    <script src="js/staff-reports.js"></script>
+</body>
+</html>

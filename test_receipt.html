@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receipt Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .btn {
+            padding: 10px 20px;
+            margin: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        
+        /* Receipt Styles */
+        .receipt-container {
+            background: white;
+            color: #000;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 20px auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .receipt-header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #2563eb;
+            margin-bottom: 20px;
+        }
+        
+        .receipt-title {
+            font-size: 12px;
+            color: #666;
+            margin: 0;
+            font-weight: normal;
+        }
+        
+        .receipt-company-name {
+            font-size: 22px;
+            font-weight: bold;
+            color: #2563eb;
+            margin: 5px 0;
+        }
+        
+        .receipt-subtitle {
+            font-size: 11px;
+            color: #666;
+            margin: 0;
+        }
+        
+        .receipt-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .receipt-info-group h3 {
+            font-size: 11px;
+            color: #2563eb;
+            margin: 0 0 8px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .receipt-info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+            font-size: 13px;
+        }
+        
+        .receipt-info-label {
+            color: #666;
+            font-weight: normal;
+        }
+        
+        .receipt-info-value {
+            color: #000;
+            font-weight: 500;
+        }
+        
+        .receipt-consumption-chart {
+            background: #f8f9fa;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .chart-title {
+            font-size: 11px;
+            color: #2563eb;
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+        }
+        
+        .consumption-line-chart {
+            width: 100%;
+            height: 120px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            padding: 10px;
+            gap: 15px;
+            background: white;
+            border-radius: 4px;
+        }
+        
+        .chart-bar {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .chart-bar-fill {
+            width: 100%;
+            background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+            border-radius: 4px 4px 0 0;
+            position: relative;
+        }
+        
+        .chart-bar-value {
+            font-size: 11px;
+            color: #000;
+            font-weight: 600;
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .chart-bar-label {
+            font-size: 10px;
+            color: #666;
+        }
+        
+        .receipt-readings {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .reading-card {
+            background: #f8f9fa;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+        
+        .reading-label {
+            font-size: 11px;
+            color: #2563eb;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        
+        .reading-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #000;
+        }
+        
+        .reading-unit {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .rate-structure-title {
+            font-size: 11px;
+            color: #2563eb;
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+        }
+        
+        .rate-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .rate-table td {
+            padding: 8px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .rate-table .rate-price {
+            text-align: right;
+            font-weight: 500;
+        }
+        
+        .rate-table .applied-rate {
+            background: #dbeafe;
+        }
+        
+        .receipt-total {
+            background: #dbeafe;
+            border: 2px solid #2563eb;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .total-label {
+            font-size: 14px;
+            color: #2563eb;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        
+        .total-amount {
+            font-size: 36px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .receipt-note {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            font-size: 12px;
+            color: #92400e;
+        }
+        
+        .receipt-footer {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 2px solid #e5e7eb;
+            font-size: 11px;
+            color: #666;
+        }
+        
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Receipt Design Test</h1>
+        <div class="no-print">
+            <button class="btn btn-primary" onclick="window.print()">🖨️ Print Receipt</button>
+            <button class="btn btn-success" onclick="alert('Save functionality would generate PDF here')">💾 Save as PDF</button>
+        </div>
+        
+        <div class="receipt-container">
+            <!-- Header -->
+            <div class="receipt-header">
+                <p class="receipt-title">WATER BILL RECEIPT</p>
+                <h1 class="receipt-company-name">CONDE LABAC RURAL WATERWORKS</h1>
+                <p class="receipt-subtitle">2nd Sanitarian Association</p>
+            </div>
+            
+            <!-- Customer Info and Bill Info -->
+            <div class="receipt-info-grid">
+                <div class="receipt-info-group">
+                    <h3>Customer Information</h3>
+                    <div class="receipt-info-item">
+                        <span class="receipt-info-label">Customer Name</span>
+                        <span class="receipt-info-value">Karl Matthew Marasigan</span>
+                    </div>
+                </div>
+                
+                <div class="receipt-info-group">
+                    <div class="receipt-info-item">
+                        <span class="receipt-info-label">Bill ID</span>
+                        <span class="receipt-info-value">BL9947</span>
+                    </div>
+                    <div class="receipt-info-item">
+                        <span class="receipt-info-label">Bill Period</span>
+                        <span class="receipt-info-value">Nov 2025</span>
+                    </div>
+                    <div class="receipt-info-item">
+                        <span class="receipt-info-label">Due Date</span>
+                        <span class="receipt-info-value">12/02/2025</span>
+                    </div>
+                    <div class="receipt-info-item">
+                        <span class="receipt-info-label">Date Printed</span>
+                        <span class="receipt-info-value">11/17/2025</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 6-Month Consumption Chart -->
+            <div class="receipt-consumption-chart">
+                <h3 class="chart-title">6-Month Consumption</h3>
+                <div class="consumption-line-chart">
+                    <div class="chart-bar">
+                        <div class="chart-bar-fill" style="height: 60px;">
+                            <span class="chart-bar-value">20</span>
+                        </div>
+                        <span class="chart-bar-label">May</span>
+                    </div>
+                    <div class="chart-bar">
+                        <div class="chart-bar-fill" style="height: 54px;">
+                            <span class="chart-bar-value">18</span>
+                        </div>
+                        <span class="chart-bar-label">June</span>
+                    </div>
+                    <div class="chart-bar">
+                        <div class="chart-bar-fill" style="height: 66px;">
+                            <span class="chart-bar-value">22</span>
+                        </div>
+                        <span class="chart-bar-label">July</span>
+                    </div>
+                    <div class="chart-bar">
+                        <div class="chart-bar-fill" style="height: 72px;">
+                            <span class="chart-bar-value">24</span>
+                        </div>
+                        <span class="chart-bar-label">August</span>
+                    </div>
+                    <div class="chart-bar">
+                        <div class="chart-bar-fill" style="height: 63px;">
+                            <span class="chart-bar-value">21</span>
+                        </div>
+                        <span class="chart-bar-label">September</span>
+                    </div>
+                    <div class="chart-bar">
+                        <div class="chart-bar-fill" style="height: 72px;">
+                            <span class="chart-bar-value">24</span>
+                        </div>
+                        <span class="chart-bar-label">October</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Meter Readings -->
+            <div class="receipt-readings">
+                <div class="reading-card">
+                    <div class="reading-label">Present Reading</div>
+                    <div class="reading-value">24.00</div>
+                    <div class="reading-unit">m³</div>
+                </div>
+                <div class="reading-card">
+                    <div class="reading-label">Previous Reading</div>
+                    <div class="reading-value">0.00</div>
+                    <div class="reading-unit">m³</div>
+                </div>
+                <div class="reading-card" style="background: #dbeafe;">
+                    <div class="reading-label">This Month</div>
+                    <div class="reading-value">24.00</div>
+                    <div class="reading-unit">m³</div>
+                </div>
+            </div>
+            
+            <!-- Rate Structure -->
+            <div>
+                <h3 class="rate-structure-title">Rate Structure</h3>
+                <table class="rate-table">
+                    <tr>
+                        <td class="rate-range">0m³ - 8m³</td>
+                        <td class="rate-price">₱175 (Flat)</td>
+                    </tr>
+                    <tr class="applied-rate">
+                        <td class="rate-range">9m³ - 25m³</td>
+                        <td class="rate-price">₱25/m³</td>
+                    </tr>
+                    <tr>
+                        <td class="rate-range">26m³ - 45m³</td>
+                        <td class="rate-price">₱30/m³</td>
+                    </tr>
+                    <tr>
+                        <td class="rate-range">46m³ - 65m³</td>
+                        <td class="rate-price">₱35/m³</td>
+                    </tr>
+                    <tr>
+                        <td class="rate-range">66m³ +</td>
+                        <td class="rate-price">₱40/m³</td>
+                    </tr>
+                </table>
+                <div style="text-align: right; font-size: 12px; color: #2563eb;">
+                    <strong>Applied Rate:</strong> ₱25/m³
+                </div>
+            </div>
+            
+            <!-- Total Amount -->
+            <div class="receipt-total">
+                <div class="total-label">Total Amount to Pay</div>
+                <div class="total-amount">₱575.00</div>
+            </div>
+            
+            <!-- Payment Status -->
+            <div style="text-align: center; margin-bottom: 20px;">
+                <span class="status-badge">Pending</span>
+            </div>
+            
+            <!-- Note -->
+            <div class="receipt-note">
+                <strong>Note:</strong> Please disregard if payment has been made. Contact us for inquiries.
+            </div>
+            
+            <!-- Footer -->
+            <div class="receipt-footer">
+                <p>THANK YOU FOR YOUR PROMPT PAYMENT</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

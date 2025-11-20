@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - Staff Portal</title>
+    <link rel="stylesheet" href="../shared/css/main.css">
+    <link rel="stylesheet" href="../shared/css/components.css">
+    <link rel="stylesheet" href="css/staff.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobileMenuToggle">☰</button>
+    
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="../shared/images/clrw-logo.png" alt="CLRW Logo" class="sidebar-logo-img">
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <span class="nav-item-icon">📊</span>
+                    <span class="nav-item-text">Dashboard</span>
+                </a>
+                <a href="customers.html" class="nav-item">
+                    <span class="nav-item-icon">👥</span>
+                    <span class="nav-item-text">Customers</span>
+                </a>
+                <a href="meter-reading.html" class="nav-item">
+                    <span class="nav-item-icon">📝</span>
+                    <span class="nav-item-text">Meter Reading</span>
+                </a>
+                <a href="reports.html" class="nav-item">
+                    <span class="nav-item-icon">📈</span>
+                    <span class="nav-item-text">Reports</span>
+                </a>
+                <a href="analytics.html" class="nav-item active">
+                    <span class="nav-item-icon">📉</span>
+                    <span class="nav-item-text">Analytics</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div>
+                    <h1 class="header-title">Transaction Processing System</h1>
+                    <p class="header-subtitle">Conde Labak Rural Waterworks</p>
+                </div>
+                <div class="header-actions">
+                    <button class="dark-mode-toggle" id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
+                        🌙
+                    </button>
+                    <div class="user-info-display">
+                        <span class="current-user" id="headerStaffName">Staff User</span>
+                    </div>
+                    <button class="btn btn-secondary" onclick="handleLogout()">
+                        <span>🚪</span> Logout
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <div class="content">
+                <div class="page-header">
+                    <h1 class="page-title">Analytics & Insights</h1>
+                    <p class="page-description">Visual analysis of water consumption trends</p>
+                </div>
+
+                <!-- Charts Grid -->
+                <div class="grid grid-cols-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="table-title">📊 MONTHLY CONSUMPTION TREND</h3>
+                        </div>
+                        <div class="chart-card">
+                            <canvas id="consumptionChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="table-title">📈 READINGS COMPLETION RATE</h3>
+                        </div>
+                        <div class="chart-card">
+                            <canvas id="completionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Consumers -->
+                <div class="card" style="margin-top: 24px;">
+                    <div class="card-header">
+                        <h3 class="table-title">🏆 TOP CONSUMERS THIS MONTH</h3>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>RANK</th>
+                                <th>CUSTOMER</th>
+                                <th>ACCOUNT NO.</th>
+                                <th>METER NO.</th>
+                                <th>CONSUMPTION</th>
+                                <th>AMOUNT</th>
+                                <th>TREND</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topConsumersTable">
+                            <tr>
+                                <td colspan="7" style="text-align: center; padding: 2rem; color: #6B7280;">Loading data...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="grid grid-cols-4" style="margin-top: 24px;">
+                    <div class="card">
+                        <div class="card-body" style="text-align: center; padding: 24px;">
+                            <div style="font-size: 14px; color: #6B7280; margin-bottom: 8px; font-weight: 600;">Highest Consumption</div>
+                            <div id="statHighest" style="font-size: 28px; font-weight: 800; color: #ef4444;">0 m³</div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-body" style="text-align: center; padding: 24px;">
+                            <div style="font-size: 14px; color: #6B7280; margin-bottom: 8px; font-weight: 600;">Lowest Consumption</div>
+                            <div id="statLowest" style="font-size: 28px; font-weight: 800; color: #10b981;">0 m³</div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-body" style="text-align: center; padding: 24px;">
+                            <div style="font-size: 14px; color: #6B7280; margin-bottom: 8px; font-weight: 600;">Average Consumption</div>
+                            <div id="statAverage" style="font-size: 28px; font-weight: 800; color: #3b82f6;">0 m³</div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-body" style="text-align: center; padding: 24px;">
+                            <div style="font-size: 14px; color: #6B7280; margin-bottom: 8px; font-weight: 600;">Total Revenue</div>
+                            <div id="statRevenue" style="font-size: 28px; font-weight: 800; color: #059669;">₱0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="logout-modal-overlay" id="logoutModal">
+        <div class="logout-modal">
+            <div class="logout-modal-header">
+                <h3>Confirm Logout</h3>
+            </div>
+            <div class="logout-modal-body">
+                <p>Are you sure you want to logout?</p>
+            </div>
+            <div class="logout-modal-footer">
+                <button class="btn btn-secondary" onclick="closeLogoutModal()">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmLogout()">Logout</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../shared/js/main.js"></script>
+    <script src="../shared/js/dark-mode.js"></script>
+    <script src="../shared/js/header.js"></script>
+    <script src="js/staff-analytics.js"></script>
+</body>
+</html>
